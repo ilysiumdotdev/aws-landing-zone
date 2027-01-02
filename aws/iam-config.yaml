@@ -116,8 +116,8 @@ policySets:
         policy: iam-policies/ssm-s3-policy.json
       - name: "{{ AcceleratorPrefix }}-End-User-Policy"
         policy: iam-policies/end-user-policy.json
-      - name: "{{ AcceleratorPrefix }}-Iam-Boundary-Policy"
-        policy: iam-policies/iam-boundary-policy.json
+      - name: "{{ AcceleratorPrefix }}-Default-Boundary-Policy"
+        policy: iam-policies/default-boundary-policy.json
   - deploymentTargets:
       accounts:
         - Management
@@ -155,7 +155,7 @@ roleSets:
             - CloudWatchAgentServerPolicy
           customerManaged:
             - "{{ AcceleratorPrefix }}-Default-SSM-S3-Policy"
-        boundaryPolicy: "{{ AcceleratorPrefix }}-Iam-Boundary-Policy"
+        boundaryPolicy: "{{ AcceleratorPrefix }}-Default-Boundary-Policy"
   - deploymentTargets:
       organizationalUnits:
         - Root
@@ -163,7 +163,7 @@ roleSets:
       - name: "{{ AcceleratorPrefix }}-Break-Glass-Role"
         assumedBy:
           - type: account
-            principal: "{{ ManagementAccountId }}"
+            principal: "{{ account Management }}"
         policies:
           awsManaged:
             - AdministratorAccess
