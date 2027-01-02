@@ -385,7 +385,7 @@ centralSecurityServices:
                 comparison: "EQUALS"
           - key: "ResourceId"
             filter:
-              - value: "AWSAccelerator-SessionManagerLogging"
+              - value: "{{ AcceleratorPrefix }}-SessionManagerLogging"
                 comparison: "CONTAINS"
 
       - name: "{{ AcceleratorPrefix }}-KMS-InlinePolicyDecryption-Suppress"
