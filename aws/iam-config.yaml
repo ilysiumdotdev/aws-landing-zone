@@ -8,7 +8,7 @@ identityCenter:
   name: "{{ AcceleratorPrefix }}-IdentityCenter"
   delegatedAdminAccount: SharedServices
   identityCenterPermissionSets:
-    - name: IlysiumAccountReadOnlyAccess
+    - name: IlysiumAccountOwnerAccess
       description: >
         This policy grants permissions to view resources and metadata
         across all AWS services, read operational CloudWatch data, 
@@ -17,7 +17,7 @@ identityCenter:
         awsManaged:
           - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
           - arn:aws:iam::aws:policy/AWSBillingReadOnlyAccess
-          - arn:aws:iam::aws:policy/CloudWatchLogsReadOnlyAccess
+          - arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess
       sessionDuration: 60
     - name: IlysiumLandingZoneOperatorAccess
       description: >
@@ -30,23 +30,26 @@ identityCenter:
           - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
           - arn:aws:iam::aws:policy/AWSBillingReadOnlyAccess
           - arn:aws:iam::aws:policy/AWSCodePipelineApproverAccess
-          - arn:aws:iam::aws:policy/CloudWatchLogsReadOnlyAccess
+          - arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess
         customerManaged:
           - "{{ AcceleratorPrefix }}-Control-Tower-ReadOnly-Policy"
       sessionDuration: 60
-    - name: IlysiumPlatformReadOnlyAccess
+    - name: IlysiumPlatformViewAccess
       description: >
         This policy grants permissions to view resources and metadata
-        across all AWS services and read billing information.
+        across all AWS services, read billing information, and view
+        IAM Identity Center configuration.
       policies:
         awsManaged:
           - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
           - arn:aws:iam::aws:policy/AWSBillingReadOnlyAccess
+        customerManaged:
+          - "{{ AcceleratorPrefix }}-IAM-Identity-Center-ReadOnly-Policy"
       sessionDuration: 60
-    - name: IlysiumIdentityReadOnlyAccess
+    - name: IlysiumSecurityAuditAccess
       description: >
         This policy grants permissions to view resources and metadata
-        across all AWS services and read IAM Identity Center configuration.
+        across all AWS services and view IAM Identity Center configuration.
       policies:
         awsManaged:
           - arn:aws:iam::aws:policy/job-function/ViewOnlyAccess
@@ -55,24 +58,31 @@ identityCenter:
       sessionDuration: 60
 
   identityCenterAssignments:
-    - name: RootPlatformReadOnlyAccessAssignments
+    - name: RootPlatformViewAccessAssignments
       principalId: "c1db3520-d071-70df-d33c-13799ff35e27"
       principalType: USER
-      permissionSetName: IlysiumPlatformReadOnlyAccess
+      permissionSetName: IlysiumPlatformViewAccess
       deploymentTargets:
         organizationalUnits:
           - Root
-    - name: SecurityAccountReadOnlyAccessAssignments
+    - name: RootSecurityAudityAccessAssignments
       principalId: "c1db3520-d071-70df-d33c-13799ff35e27"
       principalType: USER
-      permissionSetName: IlysiumAccountReadOnlyAccess
+      permissionSetName: IlysiumSecurityAuditAccess
+      deploymentTargets:
+        organizationalUnits:
+          - Root
+    - name: SecurityAccountOwnerAccessAssignments
+      principalId: "c1db3520-d071-70df-d33c-13799ff35e27"
+      principalType: USER
+      permissionSetName: IlysiumAccountOwnerAccess
       deploymentTargets:
         organizationalUnits:
           - Security
-    - name: InfrastructureAccountReadOnlyAccessAssignments
+    - name: InfrastructureAccountOwnerAccessAssignments
       principalId: "c1db3520-d071-70df-d33c-13799ff35e27"
       principalType: USER
-      permissionSetName: IlysiumAccountReadOnlyAccess
+      permissionSetName: IlysiumAccountOwnerAccess
       deploymentTargets:
         organizationalUnits:
           - Infrastructure
@@ -83,17 +93,16 @@ identityCenter:
       deploymentTargets:
         accounts:
           - Management
-    - name: SharedServicesIdentityReadOnlyAccessAssignments
-      principalId: "c1db3520-d071-70df-d33c-13799ff35e27"
-      principalType: USER
-      permissionSetName: IlysiumIdentityReadOnlyAccess
-      deploymentTargets:
-        accounts:
-          - SharedServices
 
 providers: []
 
 policySets:
+  - deploymentTargets:
+      organizationalUnits:
+        - Root
+    policies:
+      - name: "{{ AcceleratorPrefix }}-IAM-Identity-Center-ReadOnly-Policy"
+        policy: iam-policies/iam-identity-center-readonly-policy.json
   - deploymentTargets:
       organizationalUnits:
         - Root
@@ -107,8 +116,8 @@ policySets:
         policy: iam-policies/ssm-s3-policy.json
       - name: "{{ AcceleratorPrefix }}-End-User-Policy"
         policy: iam-policies/end-user-policy.json
-      - name: "{{ AcceleratorPrefix }}-Iam-Boundary-Policy"
-        policy: iam-policies/iam-boundary-policy.json
+      - name: "{{ AcceleratorPrefix }}-Default-Boundary-Policy"
+        policy: iam-policies/default-boundary-policy.json
   - deploymentTargets:
       accounts:
         - Management
@@ -117,12 +126,6 @@ policySets:
         policy: iam-policies/break-glass-user-policy.json
       - name: "{{ AcceleratorPrefix }}-Control-Tower-ReadOnly-Policy"
         policy: iam-policies/control-tower-readonly-policy.json
-  - deploymentTargets:
-      accounts:
-        - SharedServices
-    policies:
-      - name: "{{ AcceleratorPrefix }}-IAM-Identity-Center-ReadOnly-Policy"
-        policy: iam-policies/iam-identity-center-readonly-policy.json
 
 roleSets:
   - deploymentTargets:
@@ -152,7 +155,7 @@ roleSets:
             - CloudWatchAgentServerPolicy
           customerManaged:
             - "{{ AcceleratorPrefix }}-Default-SSM-S3-Policy"
-        boundaryPolicy: "{{ AcceleratorPrefix }}-Iam-Boundary-Policy"
+        boundaryPolicy: "{{ AcceleratorPrefix }}-Default-Boundary-Policy"
   - deploymentTargets:
       organizationalUnits:
         - Root
@@ -160,7 +163,7 @@ roleSets:
       - name: "{{ AcceleratorPrefix }}-Break-Glass-Role"
         assumedBy:
           - type: account
-            principal: "{{ ManagementAccountId }}"
+            principal: "{{ account Management }}"
         policies:
           awsManaged:
             - AdministratorAccess

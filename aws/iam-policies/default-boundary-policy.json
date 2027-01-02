@@ -62,7 +62,7 @@
       ],
       "Condition": {
         "ArnLike": {
-          "iam:PermissionsBoundary": "arn:${PARTITION}:iam::*:policy/${ACCELERATOR_PREFIX}-Iam-Boundary-Policy"
+          "iam:PermissionsBoundary": "arn:${PARTITION}:iam::*:policy/${ACCEL_LOOKUP::CUSTOM:AcceleratorPrefix}-Default-Boundary-Policy"
         }
       }
     },
@@ -77,8 +77,8 @@
         "iam:SetDefaultPolicyVersion"
       ],
       "NotResource": [
-        "arn:${PARTITION}:iam::*:policy/${ACCELERATOR_PREFIX}-End-User-Policy",
-        "arn:${PARTITION}:iam::*:policy/${ACCELERATOR_PREFIX}-*"
+        "arn:${PARTITION}:iam::*:policy/${ACCEL_LOOKUP::CUSTOM:AcceleratorPrefix}-Default-Boundary-Policy",
+        "arn:${PARTITION}:iam::*:policy/${ACCEL_LOOKUP::CUSTOM:AcceleratorPrefix}-*"
       ]
     },
     {
@@ -139,7 +139,7 @@
       "Resource": ["arn:${PARTITION}:ec2:*:*:subnet/*"],
       "Condition": {
         "ForAnyValue:StringEqualsIfExists": {
-          "aws:ResourceTag/SubnetType": "${ACCELERATOR_PREFIX}-Tgw"
+          "aws:ResourceTag/SubnetType": "${ACCEL_LOOKUP::CUSTOM:AcceleratorPrefix}-Tgw"
         },
         "ArnNotLike": {
           "aws:PrincipalARN": [

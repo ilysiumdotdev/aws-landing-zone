@@ -11,7 +11,7 @@ managementAccountAccessRole: AWSControlTowerExecution # Cross-account role for L
 # Global Tags For Supported Resources
 tags:
   - key: Accelerator
-    value: "{{ AcceleratorPrefix }}"
+    value: "AWSAccelerator"
 
 # Enable v2 Networking Stacks
 useV2Stacks: true
